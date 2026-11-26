@@ -9,6 +9,10 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Fixed
+
+- We fixed an issue where RIS import stored a book's ISBN in the ISSN field. [#17889](https://github.com/JabRef/jabref/issues/17889)
+
 ## [6.0-beta.2] - 2026-11-24
 
 ### Added
