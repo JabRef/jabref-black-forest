@@ -6,11 +6,13 @@ import java.util.List;
 import java.util.Optional;
 
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 
 import org.jabref.gui.DialogService;
 import org.jabref.gui.JabRefGuiStateManager;
 import org.jabref.gui.StateManager;
+import org.jabref.gui.maintable.BibEntryTableViewModel;
 import org.jabref.gui.preferences.GuiPreferences;
 import org.jabref.gui.testutils.JavaFxExtension;
 import org.jabref.gui.undo.HeadlessGuiUndoManager;
@@ -111,6 +113,162 @@ class GroupTreeViewModelTest {
         assertEquals(new GroupNodeViewModel(databaseContext, stateManager, taskExecutor, allEntriesGroup, new CustomLocalDragboard(), preferences), groupTree.rootGroupProperty().getValue());
     }
 
+<<<<<<< HEAD
+=======
+    private static Stream<Arguments> replacementGroups() throws IOException {
+        AuxParser auxParser = mock(AuxParser.class);
+        when(auxParser.parse(any())).thenReturn(new AuxParserResult(new BibDatabase()));
+        return Stream.of(
+                Arguments.of(new WordKeywordGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.GROUPS, "2", true, ',', false), Optional.of("2")),
+                Arguments.of(new WordKeywordGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.KEYWORDS, "biology", true, ',', false), Optional.empty()),
+                Arguments.of(new RegexKeywordGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.KEYWORDS, "biology", true), Optional.empty()),
+                Arguments.of(new SearchGroup("1", GroupHierarchyType.INDEPENDENT, "keywords:biology", EnumSet.noneOf(SearchFlags.class)), Optional.empty()),
+                Arguments.of(new AutomaticKeywordGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.KEYWORDS, ',', '>'), Optional.empty()),
+                Arguments.of(new AutomaticPersonsGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.AUTHOR), Optional.empty()),
+                Arguments.of(new AutomaticDateGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.DATE), Optional.empty()),
+                Arguments.of(new AutomaticEntryTypeGroup("1", GroupHierarchyType.INDEPENDENT), Optional.empty()),
+                Arguments.of(TexGroup.create("1", GroupHierarchyType.INDEPENDENT, Path.of("group.aux"), auxParser, new MetaData(), "user"), Optional.empty()));
+    }
+
+    // [utest->req~groups.edit.remove-obsolete-explicit-assignments~1]
+    @ParameterizedTest
+    @MethodSource("replacementGroups")
+    void editingExplicitGroupRemovesObsoleteAssignmentWhenAssigning(AbstractGroup replacement, Optional<String> expectedGroups) {
+        BibEntry entry = new BibEntry().withField(StandardField.GROUPS, "1")
+                                       .withField(StandardField.KEYWORDS, "biology");
+        databaseContext.getDatabase().insertEntry(entry);
+
+        editGroup(new ExplicitGroup("1", GroupHierarchyType.INDEPENDENT, ','), replacement, ButtonType.YES);
+
+        assertEquals(expectedGroups, entry.getField(StandardField.GROUPS));
+        assertEquals(Optional.of("biology"), entry.getField(StandardField.KEYWORDS));
+    }
+
+    @ParameterizedTest
+    @MethodSource("replacementGroups")
+    void editingExplicitGroupRemovesObsoleteAssignmentWithoutAssigning(AbstractGroup replacement, Optional<String> expectedGroupsWhenAssigning) {
+        BibEntry entry = new BibEntry().withField(StandardField.GROUPS, "1");
+        databaseContext.getDatabase().insertEntry(entry);
+
+        editGroup(new ExplicitGroup("1", GroupHierarchyType.INDEPENDENT, ','), replacement, ButtonType.NO);
+
+        assertEquals(Optional.empty(), entry.getField(StandardField.GROUPS));
+        assertEquals(Optional.empty(), entry.getField(StandardField.KEYWORDS));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void editingExplicitGroupPreservesAssignmentForDuplicateName(boolean assign) {
+        BibEntry entry = new BibEntry().withField(StandardField.GROUPS, "1");
+        databaseContext.getDatabase().insertEntry(entry);
+        JavaFxExtension.invokeAndWait(() -> groupTree.rootGroupProperty().getValue().getGroupNode()
+                                                     .addSubgroup(new ExplicitGroup("1", GroupHierarchyType.INDEPENDENT, ',')));
+        WordKeywordGroup replacement = new WordKeywordGroup("2", GroupHierarchyType.INDEPENDENT, StandardField.GROUPS, "2", true, ',', false);
+
+        editGroup(new ExplicitGroup("1", GroupHierarchyType.INDEPENDENT, ','), replacement, assign ? ButtonType.YES : ButtonType.NO);
+
+        assertEquals(Optional.of(assign ? "1, 2" : "1"), entry.getField(StandardField.GROUPS));
+    }
+
+    @Test
+    void editingExplicitGroupPreservesUnrelatedAssignmentsAndEntries() {
+        BibEntry member = new BibEntry().withField(StandardField.GROUPS, "1, other");
+        BibEntry nonMember = new BibEntry().withField(StandardField.GROUPS, "other");
+        databaseContext.getDatabase().insertEntries(List.of(member, nonMember));
+
+        editGroup(new ExplicitGroup("1", GroupHierarchyType.INDEPENDENT, ','),
+                new WordKeywordGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.KEYWORDS, "biology", true, ',', false), ButtonType.YES);
+
+        assertEquals(Optional.of("other"), member.getField(StandardField.GROUPS));
+        assertEquals(Optional.of("biology"), member.getField(StandardField.KEYWORDS));
+        assertEquals(Optional.of("other"), nonMember.getField(StandardField.GROUPS));
+        assertEquals(Optional.empty(), nonMember.getField(StandardField.KEYWORDS));
+    }
+
+    @Test
+    void editingKeywordGroupPreservesBibliographicKeywords() {
+        BibEntry entry = new BibEntry().withField(StandardField.KEYWORDS, "biology");
+        databaseContext.getDatabase().insertEntry(entry);
+
+        editGroup(new WordKeywordGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.KEYWORDS, "biology", true, ',', false),
+                new ExplicitGroup("2", GroupHierarchyType.INDEPENDENT, ','), ButtonType.YES);
+
+        assertEquals(Optional.of("biology"), entry.getField(StandardField.KEYWORDS));
+        assertEquals(Optional.of("2"), entry.getField(StandardField.GROUPS));
+    }
+
+    @Test
+    void cancellingGroupingMethodChangePreservesExplicitAssignment() {
+        BibEntry entry = new BibEntry().withField(StandardField.GROUPS, "1");
+        databaseContext.getDatabase().insertEntry(entry);
+        ExplicitGroup original = new ExplicitGroup("1", GroupHierarchyType.INDEPENDENT, ',');
+
+        editGroup(original, new AutomaticEntryTypeGroup("1", GroupHierarchyType.INDEPENDENT), ButtonType.CANCEL);
+
+        assertEquals(Optional.of("1"), entry.getField(StandardField.GROUPS));
+        assertEquals(original, databaseContext.getMetaData().getGroups().orElseThrow().getChildren().getFirst().getGroup());
+        assertFalse(journal.canUndo());
+    }
+
+    @Test
+    void groupingMethodChangeUndoesAndRedoesEntryAssignmentsWithGroupDefinition() {
+        BibEntry entry = new BibEntry().withField(StandardField.GROUPS, "1");
+        databaseContext.getDatabase().insertEntry(entry);
+        ExplicitGroup original = new ExplicitGroup("1", GroupHierarchyType.INDEPENDENT, ',');
+        WordKeywordGroup replacement = new WordKeywordGroup("1", GroupHierarchyType.INDEPENDENT, StandardField.GROUPS, "2", true, ',', false);
+        editGroup(original, replacement, ButtonType.YES);
+
+        JavaFxExtension.invokeAndWait(journal::undo);
+        assertEquals(Optional.of("1"), entry.getField(StandardField.GROUPS));
+        assertEquals(original, databaseContext.getMetaData().getGroups().orElseThrow().getChildren().getFirst().getGroup());
+
+        JavaFxExtension.invokeAndWait(journal::redo);
+        assertEquals(Optional.of("2"), entry.getField(StandardField.GROUPS));
+        assertEquals(replacement, databaseContext.getMetaData().getGroups().orElseThrow().getChildren().getFirst().getGroup());
+    }
+
+    @Test
+    void editingGroupColorRefreshesExistingTableBinding() {
+        BibEntry entry = new BibEntry().withField(StandardField.KEYWORDS, "Books");
+        WordKeywordGroup original = new WordKeywordGroup("Books", GroupHierarchyType.INDEPENDENT, StandardField.KEYWORDS, "Books", true, ',', true);
+        original.setColor("#112233");
+        AbstractGroup replacement = original.deepCopy();
+        replacement.setColor("#445566");
+
+        JavaFxExtension.invokeAndWait(() -> {
+            databaseContext.getDatabase().insertEntry(entry);
+            GroupTreeNode root = groupTree.rootGroupProperty().getValue().getGroupNode();
+            GroupTreeNode node = root.addSubgroup(original);
+            groupTree.writeGroupChangesToMetaData();
+
+            var matchedGroups = new BibEntryTableViewModel(entry, databaseContext, new SimpleObjectProperty<>()).getMatchedGroups();
+            assertEquals(Optional.of("#112233"), matchedGroups.getValue().getFirst().getColor());
+            when(dialogService.showCustomDialogAndWait(any(GroupDialogView.class))).thenReturn(Optional.of(replacement));
+
+            try (MockedConstruction<GroupDialogView> _ = mockConstruction(GroupDialogView.class)) {
+                groupTree.editGroup(groupTree.rootGroupProperty().getValue().findGroupNodeViewModel(node).orElseThrow());
+            }
+
+            assertEquals(Optional.of("#445566"), matchedGroups.getValue().getFirst().getColor());
+        });
+    }
+
+    private void editGroup(AbstractGroup original, AbstractGroup replacement, ButtonType assignmentChoice) {
+        JavaFxExtension.invokeAndWait(() -> {
+            GroupTreeNode root = groupTree.rootGroupProperty().getValue().getGroupNode();
+            GroupTreeNode node = root.addSubgroup(original);
+            databaseContext.getMetaData().setGroups(root);
+            groupTree = new GroupTreeViewModel(stateManager, mock(BibEntryTypesManager.class), preferences, dialogService, mock(AiService.class), new CustomLocalDragboard(), taskExecutor);
+            when(dialogService.showCustomDialogAndWait(any(GroupDialogView.class))).thenReturn(Optional.of(replacement));
+            when(dialogService.showCustomButtonDialogAndWait(any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(assignmentChoice));
+
+            try (MockedConstruction<GroupDialogView> _ = mockConstruction(GroupDialogView.class)) {
+                groupTree.editGroup(groupTree.rootGroupProperty().getValue().findGroupNodeViewModel(node).orElseThrow());
+            }
+        });
+    }
+
+>>>>>>> 12ba8f54c0 (Fix group color updates not notifying descendants (#17797))
     @Test
     void switchingLibraryDetachesThePreviousGroupTreeFromEntryChanges() {
         GroupNodeViewModel previousRoot = groupTree.rootGroupProperty().getValue();
