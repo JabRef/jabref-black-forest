@@ -92,11 +92,30 @@ public class InMemoryChatHistoryCache {
             ObservableList<ChatMessage> chatHistory;
             String originalGroupName = group.getName();
 
+<<<<<<< HEAD
             Optional<ChatIdentifier> identifierOpt = ChatIdentifier.from(databaseContext, group);
             if (identifierOpt.isPresent()) {
                 chatHistory = FXCollections.observableArrayList(
                         repository.getAllMessages(identifierOpt.get())
                 );
+=======
+    /// Loads a group history on the serial storage worker. Call on the model's owning thread;
+    /// apply the result on the JavaFX thread before binding it to a view.
+    public synchronized CompletableFuture<ObservableList<ChatMessage>> getForGroupAsync(BibDatabaseContext databaseContext, GroupTreeNode group) {
+        if (closed) {
+            return CompletableFuture.completedFuture(FXCollections.observableArrayList());
+        }
+        libraryListeners.computeIfAbsent(databaseContext, LibraryListener::new);
+        // [impl->req~ai.chat.groups.separator-migration-preserves-history~1]
+        CachedChat cached = groupChats.asMap().compute(group, (_, existing) -> Optional.ofNullable(existing)
+                                                                                       .filter(chat -> !chat.removed)
+                                                                                       .orElseGet(() -> createChat(databaseContext, ChatType.WITH_GROUP,
+                                                                                               () -> ChatIdentifier.from(databaseContext, group),
+                                                                                               () -> databaseContext.getMetaData().getGroups().filter(root -> root == group.getRoot()).isPresent())));
+        retainChat(cached);
+        return cached.loaded.copy();
+    }
+>>>>>>> 12ba8f54c0 (Fix group color updates not notifying descendants (#17797))
 
                 LOGGER.debug("Loaded chat history for group {} from repository ({} messages)",
                         originalGroupName, chatHistory.size());
