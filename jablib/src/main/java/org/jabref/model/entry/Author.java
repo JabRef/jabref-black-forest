@@ -21,7 +21,17 @@ public class Author {
 
     public static final RemoveWordEnclosingAndOuterEnclosingBracesFormatter FORMATTER = new RemoveWordEnclosingAndOuterEnclosingBracesFormatter();
 
+<<<<<<< HEAD
     private final String givenName;
+=======
+    private static final Set<String> EXTENDED_NAME_KEYS = Set.of(
+            "family", "family-i", "given", "given-i", "prefix", "prefix-i", "suffix", "suffix-i");
+
+    private static final RemoveEnclosingBracesFormatter ENCLOSING_BRACES_FORMATTER = new RemoveEnclosingBracesFormatter();
+
+    private final @Nullable String givenName;
+    private final @Nullable String givenNameWithOriginalPunctuation;
+>>>>>>> b5a8d8f4a4 (Fix author and editor name export in MODS format (#17936))
     private final String givenNameAbbreviated;
     private final String namePrefix;
     private final String familyName;
@@ -40,11 +50,8 @@ public class Author {
     public Author(String givenName, String givenNameAbbreviated, String namePrefix, String familyName, String nameSuffix) {
         boolean keepBracesAtLastPart = StringUtil.isBlank(givenName) && StringUtil.isBlank(givenNameAbbreviated) && StringUtil.isBlank(namePrefix) && !StringUtil.isBlank(familyName) && StringUtil.isBlank(nameSuffix);
 
-        if (!StringUtil.isBlank(givenName)) {
-            this.givenName = addDotIfAbbreviation(FORMATTER.format(givenName));
-        } else {
-            this.givenName = null;
-        }
+        this.givenNameWithOriginalPunctuation = StringUtil.isBlank(givenName) ? null : FORMATTER.format(givenName);
+        this.givenName = addDotIfAbbreviation(givenNameWithOriginalPunctuation);
         if (!StringUtil.isBlank(givenNameAbbreviated)) {
             this.givenNameAbbreviated = FORMATTER.format(givenNameAbbreviated);
         } else {
@@ -73,7 +80,29 @@ public class Author {
         }
     }
 
+<<<<<<< HEAD
     public static String addDotIfAbbreviation(String name) {
+=======
+    private Author(Author author, Optional<Boolean> listUsePrefix) {
+        this.givenName = author.givenName;
+        this.givenNameWithOriginalPunctuation = author.givenNameWithOriginalPunctuation;
+        this.givenNameAbbreviated = author.givenNameAbbreviated;
+        this.namePrefix = author.namePrefix;
+        this.familyName = author.familyName;
+        this.nameSuffix = author.nameSuffix;
+        this.extendedNameParts = author.extendedNameParts;
+        this.extendedNameSource = author.extendedNameSource;
+        this.nameUsePrefix = author.nameUsePrefix;
+        this.listUsePrefix = listUsePrefix;
+    }
+
+    /// Applies the list option as a default while preserving the name's original storage representation.
+    public Author withListUsePrefix(Optional<Boolean> usePrefix) {
+        return equals(OTHERS) ? this : new Author(this, usePrefix);
+    }
+
+    public static @Nullable String addDotIfAbbreviation(@Nullable String name) {
+>>>>>>> b5a8d8f4a4 (Fix author and editor name export in MODS format (#17936))
         if ((name == null) || name.isEmpty()) {
             return name;
         }
@@ -189,6 +218,11 @@ public class Author {
         return Optional.ofNullable(givenName);
     }
 
+    /// Returns the given name before normalizing punctuation and spacing between initials.
+    public @NonNull Optional<String> getGivenNameWithOriginalPunctuation() {
+        return Optional.ofNullable(givenNameWithOriginalPunctuation);
+    }
+
     /// Returns the abbreviated first name of the author stored in this object ("F.").
     ///
     /// @return abbreviated first name of the author (may consist of several tokens)
@@ -228,6 +262,44 @@ public class Author {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /// Returns the family-name label for display. Explicit `useprefix=false` excludes the prefix;
+    /// absent or invalid options retain the existing prefix-inclusive display convention.
+    // [impl->req~ui.names.display-extended~1]
+    public String getFamilyNameForDisplay() {
+        if (!getUsePrefix().orElse(true)) {
+            return getFamilyName().orElse("");
+        }
+        return getNamePrefixAndFamilyNameForDisplay();
+    }
+
+    /// Returns the family name with its prefix, respecting punctuation that attaches the two parts.
+    public @NonNull String getNamePrefixAndFamilyNameForDisplay() {
+        if (extendedNameParts.isEmpty()) {
+            return getNamePrefixAndFamilyName();
+        }
+        String family = getFamilyName().orElse("");
+        return getNamePrefix()
+                .map(prefix -> prefix + ((family.isEmpty() || prefix.endsWith("'") || prefix.endsWith("’")) ? "" : " ") + family)
+                .orElse(family);
+    }
+
+    private Optional<String> getGivenNameForDisplay(boolean abbreviated) {
+        if (!abbreviated) {
+            return getGivenName();
+        }
+        // A latexFree Author keeps the original metadata for serialization; decode only the display value.
+        return getExplicitGivenNameInitials()
+                .map(initials -> latexFreeAuthor == this ? LatexToUnicodeAdapter.format(initials) : initials)
+                .or(this::getGivenNameAbbreviated);
+    }
+
+    private static String joinDisplayParts(String... parts) {
+        return Stream.of(parts).filter(part -> !part.isEmpty()).collect(Collectors.joining(" "));
+    }
+
+>>>>>>> b5a8d8f4a4 (Fix author and editor name export in MODS format (#17936))
     /// Returns the author's name in form 'von Last, Jr., First' with the first name full or abbreviated depending on parameter.
     ///
     /// @param abbr `true` - abbreviate first name, `false` - do not abbreviate
@@ -248,6 +320,18 @@ public class Author {
     /// @param abbr `true` - abbreviate first name, `false` - do not abbreviate
     /// @return 'First von Last, Jr.' (if `abbr==false`) or 'F. von Last, Jr.' (if `abbr==true`)
     public String getGivenFamily(boolean abbr) {
+<<<<<<< HEAD
+=======
+        if (!extendedNameParts.isEmpty()) {
+            StringJoiner result = new StringJoiner(", ");
+            String name = joinDisplayParts(getGivenNameForDisplay(abbr).orElse(""), getNamePrefixAndFamilyNameForDisplay());
+            if (!name.isEmpty()) {
+                result.add(name);
+            }
+            getNameSuffix().ifPresent(result::add);
+            return result.toString();
+        }
+>>>>>>> b5a8d8f4a4 (Fix author and editor name export in MODS format (#17936))
         StringBuilder res = new StringBuilder();
         if (abbr) {
             getGivenNameAbbreviated().map(firstA -> firstA + ' ').ifPresent(res::append);
@@ -274,7 +358,15 @@ public class Author {
     /// @return "Last, Jr, F." as described above or "" if all these parts are empty.
     public String getNameForAlphabetization() {
         StringBuilder res = new StringBuilder();
+<<<<<<< HEAD
         getFamilyName().ifPresent(res::append);
+=======
+        if (getUsePrefix().orElse(false)) {
+            res.append(getNamePrefixAndFamilyNameForDisplay());
+        } else {
+            getFamilyName().ifPresent(res::append);
+        }
+>>>>>>> b5a8d8f4a4 (Fix author and editor name export in MODS format (#17936))
         getNameSuffix().ifPresent(jr -> res.append(", ").append(jr));
         getGivenNameAbbreviated().ifPresent(firstA -> res.append(", ").append(firstA));
         while ((!res.isEmpty()) && (res.charAt(0) == '{')) {
@@ -286,7 +378,7 @@ public class Author {
     /// Returns a LaTeX-free version of this `Author`.
     public Author latexFree() {
         if (latexFreeAuthor == null) {
-            String first = getGivenName().map(LatexToUnicodeAdapter::format).orElse(null);
+            String first = getGivenNameWithOriginalPunctuation().map(LatexToUnicodeAdapter::format).orElse(null);
             String givenNameAbbreviated = getGivenNameAbbreviated().map(LatexToUnicodeAdapter::format).orElse(null);
             String von = getNamePrefix().map(LatexToUnicodeAdapter::format).orElse(null);
             String last = getFamilyName().map(LatexToUnicodeAdapter::format).orElse(null);
