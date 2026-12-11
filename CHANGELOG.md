@@ -9,6 +9,10 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Fixed
+
+- We fixed MODS contributor name and role handling, including names containing “and”, organizations, suffixes, and patent assignees. [#17898](https://github.com/JabRef/jabref/issues/17898)
+
 ## [6.0-beta.2] - 2026-11-24
 
 ### Added
