@@ -18,7 +18,6 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 - We fixed MODS contributor name and role handling, including names containing “and”, organizations, suffixes, and patent assignees. [#17898](https://github.com/JabRef/jabref/issues/17898)
 - We fixed an issue where RIS export split organization authors containing "and" into multiple authors. [#17821](https://github.com/JabRef/jabref/issues/17821)
 
-
 ## [6.0-beta.2] - 2026-11-24
 
 ### Added
