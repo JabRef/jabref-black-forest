@@ -21,6 +21,7 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 - We fixed inaccurate affected-entry counts in the automatic field editor. [#17960](https://github.com/JabRef/jabref/issues/17960)
 - We fixed clipped citation controls and metrics in small windows by adding horizontal scrolling. [#17897](https://github.com/JabRef/jabref/issues/17897)
 - We fixed an issue where invalid citation key pattern for 'camel' or 'truncate' caused an error instead of being ignored. [#18089](https://github.com/JabRef/jabref/issues/18089)
+- We fixed an issue where file and folder pickers could hide their calling dialog on macOS. [#17968](https://github.com/JabRef/jabref/issues/17968)
 
 ## [6.0-beta.2] - 2026-11-24
 

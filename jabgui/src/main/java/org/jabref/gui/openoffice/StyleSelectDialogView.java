@@ -342,12 +342,12 @@ public class StyleSelectDialogView extends BaseDialog<OOStyle> {
 
     @FXML
     private void addCslStyleFile() {
-        viewModel.addCslStyleFile();
+        viewModel.addCslStyleFile(getDialogPane().getScene().getWindow());
     }
 
     @FXML
     private void addJStyleFile() {
-        viewModel.addJStyleFile();
+        viewModel.addJStyleFile(getDialogPane().getScene().getWindow());
     }
 
     @FXML
@@ -439,7 +439,7 @@ public class StyleSelectDialogView extends BaseDialog<OOStyle> {
 
     @FXML
     private void addBstStyleFile() {
-        viewModel.addBstStyleFile();
+        viewModel.addBstStyleFile(getDialogPane().getScene().getWindow());
     }
 
     @NullMarked
