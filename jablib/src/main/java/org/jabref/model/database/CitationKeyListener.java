@@ -39,14 +39,10 @@ public class CitationKeyListener {
 
     @Subscribe
     public void listen(EntriesRemovedEvent event) {
-<<<<<<< HEAD
-        event.getBibEntries().stream()
-=======
         if (event.getEntriesEventSource() == EntriesEventSource.ENTRY_REPLACEMENT) {
             return;
         }
         event.getBibEntries()
->>>>>>> c5f52bff21 (Fix stale inherited entry table values (#18016))
              .forEach(entry -> entry.getCitationKey()
                                     .ifPresent(oldkey -> updateEntryLinks(oldkey, null)));
     }

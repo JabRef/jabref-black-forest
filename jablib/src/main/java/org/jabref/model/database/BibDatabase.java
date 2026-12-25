@@ -363,16 +363,11 @@ public class BibDatabase {
         }
     }
 
-<<<<<<< HEAD
-    public Set<BibEntry> getEntriesForCitationKey(@Nullable String citationKey) {
-        // explicit null check because citationIndex is a ConcurrentHashMap and will throw NPE on null
-        return citationKey != null ? citationIndex.getOrDefault(citationKey, Set.of()) : Set.of();
-=======
     /// Returns a snapshot of all entries linking to the given citation key. Entries with identical content are all included.
     // [impl->req~ux.entry-links.follow-linked-entry~1]
-    public List<BibEntry> getEntriesForCitationKey(String citationKey) {
-        return List.copyOf(citationIndex.getOrDefault(citationKey, Map.of()).values());
->>>>>>> c5f52bff21 (Fix stale inherited entry table values (#18016))
+    public List<BibEntry> getEntriesForCitationKey(@Nullable String citationKey) {
+        // explicit null check because citationIndex is a ConcurrentHashMap and will throw NPE on null
+        return citationKey != null ? List.copyOf(citationIndex.getOrDefault(citationKey, Map.of()).values()) : List.of();
     }
 
     private Set<String> getReferencedCitationKeys(BibEntry entry) {
@@ -382,22 +377,6 @@ public class BibDatabase {
     }
 
     private void indexEntry(BibEntry entry) {
-<<<<<<< HEAD
-        forEachCitationKey(entry, key ->
-                citationIndex.computeIfAbsent(key, _ -> ConcurrentHashMap.newKeySet()).add(entry)
-        );
-    }
-
-    private void removeEntryFromIndex(BibEntry entry) {
-        forEachCitationKey(entry, key -> {
-            Set<BibEntry> entriesForKey = citationIndex.get(key);
-            if (entriesForKey != null) {
-                entriesForKey.remove(entry);
-                if (entriesForKey.isEmpty()) {
-                    citationIndex.remove(key);
-                }
-            }
-=======
         forEachCitationKey(entry, key -> addToIndex(key, entry));
     }
 
@@ -418,7 +397,6 @@ public class BibDatabase {
         citationIndex.computeIfPresent(key, (_, entriesForKey) -> {
             entriesForKey.remove(entry.getId());
             return entriesForKey.isEmpty() ? null : entriesForKey;
->>>>>>> c5f52bff21 (Fix stale inherited entry table values (#18016))
         });
     }
 
@@ -697,19 +675,7 @@ public class BibDatabase {
                 for (String rawKey : oldValue.split(",")) {
                     if (!StringUtil.isBlank(rawKey)) {
                         String oldKey = rawKey.trim();
-<<<<<<< HEAD
-                        Set<BibEntry> referenceEntries = citationIndex.get(oldKey);
-                        if (referenceEntries != null) {
-                            // remove entry using unique id to prevent duplicate child entries
-                            // due to changed hashcodes when field in child is changed
-                            referenceEntries.removeIf(referenceEntry -> referenceEntry.getId().equals(entry.getId()));
-                            if (referenceEntries.isEmpty()) {
-                                citationIndex.remove(oldKey);
-                            }
-                        }
-=======
                         removeFromIndex(oldKey, entry);
->>>>>>> c5f52bff21 (Fix stale inherited entry table values (#18016))
                     }
                 }
             }
@@ -719,7 +685,7 @@ public class BibDatabase {
                 for (String rawKey : newValue.split(",")) {
                     if (!StringUtil.isBlank(rawKey)) {
                         String newKey = rawKey.trim();
-                        citationIndex.computeIfAbsent(newKey, _ -> ConcurrentHashMap.newKeySet()).add(entry);
+                        addToIndex(newKey, entry);
                     }
                 }
             }

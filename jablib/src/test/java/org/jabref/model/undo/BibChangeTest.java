@@ -48,12 +48,8 @@ class BibChangeTest {
                 new UndoableChangeType(entry, StandardEntryType.Article, StandardEntryType.Book),
                 new UndoableInsertEntries(database, entry),
                 new UndoableRemoveEntries(database, entry),
-<<<<<<< HEAD
-                new UndoablePreambleChange(database, null, "preamble"),
-=======
                 new UndoableReplaceEntry(database, entry, entry()),
-                new UndoablePreambleChange(database, "", "preamble"),
->>>>>>> c5f52bff21 (Fix stale inherited entry table values (#18016))
+                new UndoablePreambleChange(database, null, "preamble"),
                 new UndoableInsertString(database, string),
                 new UndoableRemoveString(database, string),
                 new UndoableStringChange(string, UndoableStringChange.Part.CONTENT, "content", "other"),
