@@ -15,12 +15,6 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 
 ### Fixed
 
-### Removed
-
-## [Unreleased]
-
-### Fixed
-
 - We fixed library searches to match equivalent LaTeX and Unicode spellings. [#18140](https://github.com/JabRef/jabref/issues/18140)
 - We fixed a crash when creating a blank entry with the `[authorsAlpha]` citation key pattern. [#11877](https://github.com/JabRef/jabref/issues/11877)
 - We fixed crashes when citation key patterns used out-of-range numbers. [#18183](https://github.com/JabRef/jabref/pull/18183)
@@ -28,6 +22,8 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 - We fixed inherited table values staying outdated after changes to cross-referenced or `xdata` entries. [#7730](https://github.com/JabRef/jabref/issues/7730)
 - We fixed links to referenced entries disappearing when accepting external edits to those entries. [#18016](https://github.com/JabRef/jabref/pull/18016)
 - We fixed an issue where accepting external changes could overwrite edits made meanwhile in JabRef or by other users. [#18016](https://github.com/JabRef/jabref/pull/18016)
+
+### Removed
 
 ## [6.0] - 2026-12-14
 
