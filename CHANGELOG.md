@@ -9,6 +9,10 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Added
+
+### Changed
+
 ### Fixed
 
 - We fixed library searches to match equivalent LaTeX and Unicode spellings. [#18140](https://github.com/JabRef/jabref/issues/18140)
@@ -18,6 +22,8 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 - We fixed inherited table values staying outdated after changes to cross-referenced or `xdata` entries. [#7730](https://github.com/JabRef/jabref/issues/7730)
 - We fixed links to referenced entries disappearing when accepting external edits to those entries. [#18016](https://github.com/JabRef/jabref/pull/18016)
 - We fixed an issue where accepting external changes could overwrite edits made meanwhile in JabRef or by other users. [#18016](https://github.com/JabRef/jabref/pull/18016)
+
+### Removed
 
 ## [6.0] - 2026-12-14
 
@@ -2587,6 +2593,7 @@ The changelog of JabRef 4.x is available at the [v4.3.1 tag](https://github.com/
 The changelog of JabRef 3.x is available at the [v3.8.2 tag](https://github.com/JabRef/jabref/blob/v3.8.2/CHANGELOG.md).
 The changelog of JabRef 2.11 and all previous versions is available as [text file in the v2.11.1 tag](https://github.com/JabRef/jabref/blob/v2.11.1/CHANGELOG).
 
+[Unreleased]: https://github.com/JabRef/jabref/compare/v6.0...HEAD
 [6.0]: https://github.com/JabRef/jabref/compare/v6.0-beta.2...v6.0
 [6.0-beta.2]: https://github.com/JabRef/jabref/compare/v6.0-beta.1...v6.0-beta.2
 [6.0-beta.1]: https://github.com/JabRef/jabref/compare/v6.0-alpha.6...v6.0-beta.1
