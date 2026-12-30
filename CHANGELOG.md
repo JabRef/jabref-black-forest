@@ -25,6 +25,7 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 - We fixed an issue where custom fields in "Do not wrap when saving" were not saved. [#10154](https://github.com/JabRef/jabref/issues/10154)
 - We fixed an issue where clicking "Ignore this update" in the new version dialog did not ignore the update. [#9095](https://github.com/JabRef/jabref/issues/9095)
 - We fixed the Automatic field editor counting entries as affected when a copy left the destination field unchanged. [#18161](https://github.com/JabRef/jabref/issues/18161)
+- We fixed silent failures and partial updates when leaving the Source tab with invalid or empty Bib(La)TeX. [#14806](https://github.com/JabRef/jabref/issues/14806)
 
 ### Removed
 
